@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+>
+
+<title>Bloco de Notas Pro</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+:root{
+
+    --bg:#f4f4f4;
+    --card:#ffffff;
+    --text:#111111;
+
+    --primary:#1976d2;
+
+    --border:#dcdcdc;
+
+    --active:#4caf50;
+
+    --inactive:#f44336;
+}
+
+.dark{
+
+    --bg:#121212;
+
+    --card:#1e1e1e;
+
+    --text:#ffffff;
+
+    --border:#333333;
+}
+
+body{
+
+    background:var(--bg);
+
+    color:var(--text);
+
+    height:100vh;
+
+    overflow:hidden;
+}
+
+button{
+
+    cursor:pointer;
+}
+
+input{
+
+    outline:none;
+}
+
+.hidden{
+
+    display:none !important;
+}
+
+/* HOME */
+
+#home{
+
+    display:flex;
+
+    flex-direction:column;
+
+    height:100vh;
+}
+
+header{
+
+    background:var(--primary);
+
+    color:white;
+
+    padding:15px;
+}
+
+header h1{
+
+    font-size:24px;
+
+    margin-bottom:10px;
+}
+
+.topbar{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+}
+
+.topbar input{
+
+    flex:1;
+
+    min-width:180px;
+
+    padding:10px;
+
+    border:none;
+
+    border-radius:8px;
+}
+
+.main-btn{
+
+    padding:10px 14px;
+
+    border:none;
+
+    border-radius:8px;
+
+    background:white;
+}
+
+#notesList{
+
+    flex:1;
+
+    overflow:auto;
+
+    padding:10px;
+}
+
+.note-card{
+
+    background:var(--card);
+
+    border:1px solid var(--border);
+
+    border-radius:12px;
+
+    padding:15px;
+
+    margin-bottom:10px;
+
+    cursor:pointer;
+}
+
+.note-card:hover{
+
+    transform:scale(1.01);
+}
+
+.note-title{
+
+    font-weight:bold;
+
+    font-size:18px;
+
+    margin-bottom:6px;
+}
+
+.note-preview{
+
+    opacity:.8;
+
+    margin-bottom:8px;
+}
+
+.note-date{
+
+    font-size:12px;
+
+    opacity:.6;
+}
+
+/* EDITOR */
+
+#editorPage{
+
+    display:none;
+
+    flex-direction:column;
+
+    height:100vh;
+}
+
+.editor-header{
+
+    background:var(--primary);
+
+    padding:10px;
+
+    display:flex;
+
+    gap:10px;
+}
+
+.editor-header button{
+
+    padding:10px 14px;
+
+    border:none;
+
+    border-radius:8px;
+}
+
+#titleInput{
+
+    width:100%;
+
+    padding:15px;
+
+    border:none;
+
+    font-size:22px;
+
+    background:var(--card);
+
+    color:var(--text);
+
+    border-bottom:1px solid var(--border);
+}
+
+/* BARRA DE FERRAMENTAS */
+
+.toolbar{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:5px;
+
+    padding:10px;
+
+    background:var(--card);
+
+    border-bottom:1px solid var(--border);
+}
+
+.tool-btn{
+
+    border:none;
+
+    color:white;
+
+    background:var(--inactive);
+
+    border-radius:6px;
+
+    padding:10px;
+
+    font-size:14px;
+}
+
+.tool-btn.active{
+
+    background:var(--active);
+}
+
+/* EDITOR */
+
+#editor{
+
+    flex:1;
+
+    overflow:auto;
+
+    padding:20px;
+
+    background:var(--card);
+
+    color:var(--text);
+
+    outline:none;
+
+    font-size:17px;
+
+    line-height:1.6;
+}
+
+#editor:empty::before{
+
+    content:"Digite sua anotação...";
+
+    color:#888;
+}
+
+/* CONTADORES */
+
+.stats{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    padding:10px;
+
+    background:var(--card);
+
+    border-top:1px solid var(--border);
+
+    font-size:13px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="home">
+
+<header>
+
+<h1>Bloco de Notas Pro</h1>
+
+<div class="topbar">
+
+<input
+id="searchInput"
+type="text"
+placeholder="Pesquisar anotações..."
+>
+
+<button
+class="main-btn"
+id="newNoteBtn"
+>
+Nova Nota
+</button>
+
+<button
+class="main-btn"
+id="themeBtn"
+>
+Tema
+</button>
+
+<button
+class="main-btn"
+id="exportBtn"
+>
+Exportar
+</button>
+
+<button
+class="main-btn"
+id="importBtn"
+>
+Importar
+</button>
+
+<input
+type="file"
+id="importFile"
+accept=".json"
+class="hidden"
+>
+
+</div>
+
+</header>
+
+<div id="notesList"></div>
+
+</div>
+
+<div id="editorPage">
+
+<div class="editor-header">
+
+<button id="backBtn">
+Voltar
+</button>
+
+<button id="deleteBtn">
+Excluir
+</button>
+
+</div>
+
+<input
+id="titleInput"
+placeholder="Título da anotação"
+>
+
+<div class="toolbar">
+
+<button
+class="tool-btn"
+data-action="bold"
+>
+Negrito
+</button>
+
+<button
+class="tool-btn"
+data-action="italic"
+>
+Itálico
+</button>
+
+<button
+class="tool-btn"
+data-action="underline"
+>
+Sublinhado
+</button>
+
+<button
+class="tool-btn"
+data-action="strike"
+>
+Riscado
+</button>
+
+<button
+class="tool-btn"
+data-action="ul"
+>
+Lista
+</button>
+
+<button
+class="tool-btn"
+data-action="ol"
+>
+Lista Numerada
+</button>
+
+<button
+class="tool-btn"
+data-action="left"
+>
+Esquerda
+</button>
+
+<button
+class="tool-btn"
+data-action="center"
+>
+Centralizar
+</button>
+
+<button
+class="tool-btn"
+data-action="right"
+>
+Direita
+</button>
+
+</div>
+
+<div
+id="editor"
+contenteditable="true"
+></div>
+
+<div class="stats">
+
+<span id="wordCount">
+Palavras: 0
+</span>
+
+<span id="charCount">
+Caracteres: 0
+</span>
+
+</div>
+
+</div>
+
+<script>
+
+/* ========================= */
+/* DADOS */
+/* ========================= */
+
+let notes =
+JSON.parse(
+localStorage.getItem(
+"notes_pro"
+)
+) || [];
+
+let currentNoteId =
+null;
+
+/* ========================= */
+/* ELEMENTOS */
+/* ========================= */
+
+const home =
+document.getElementById(
+"home"
+);
+
+const editorPage =
+document.getElementById(
+"editorPage"
+);
+
+const notesList =
+document.getElementById(
+"notesList"
+);
+
+const searchInput =
+document.getElementById(
+"searchInput"
+);
+
+const titleInput =
+document.getElementById(
+"titleInput"
+);
+
+const editor =
+document.getElementById(
+"editor"
+);
+
+const wordCount =
+document.getElementById(
+"wordCount"
+);
+
+const charCount =
+document.getElementById(
+"charCount"
+);
+
+/* ========================= */
+/* SALVAR */
+/* ========================= */
+
+function saveNotes(){
+
+localStorage.setItem(
+"notes_pro",
+JSON.stringify(
+notes
+)
+);
+
+}
+
+/* ========================= */
+/* DATA */
+/* ========================= */
+
+function getDate(){
+
+return Date.now();
+
+}
+
+function formatDate(
+timestamp
+){
+
+return new Date(
+timestamp
+)
+.toLocaleString(
+"pt-BR"
+);
+
+}
+
+/* ========================= */
+/* CONTADORES */
+/* ========================= */
+
+function updateCounters(){
+
+const text =
+editor.innerText.trim();
+
+const words =
+text.length === 0
+?
+0
+:
+text.split(/\s+/)
+.length;
+
+const chars =
+text.length;
+
+wordCount.textContent =
+"Palavras: " +
+words;
+
+charCount.textContent =
+"Caracteres: " +
+chars;
+
+}
+
+/* ========================= */
+/* NOVA NOTA */
+/* ========================= */
+
+function createNote(){
+
+const note = {
+
+id:
+Date.now(),
+
+title:
+"",
+
+content:
+"",
+
+created:
+getDate(),
+
+updated:
+getDate()
+
+};
+
+notes.unshift(
+note
+);
+
+saveNotes();
+
+openNote(
+note.id
+);
+
+}
+
+/* ========================= */
+/* ABRIR */
+/* ========================= */
+
+function openNote(
+id
+){
+
+const note =
+notes.find(
+n =>
+n.id === id
+);
+
+if(
+!note
+)
+return;
+
+currentNoteId =
+id;
+
+titleInput.value =
+note.title;
+
+editor.innerHTML =
+note.content;
+
+updateCounters();
+
+home.style.display =
+"none";
+
+editorPage.style.display =
+"flex";
+
+}
+
+/* ========================= */
+/* SALVAR NOTA */
+/* ========================= */
+
+function saveCurrentNote(){
+
+if(
+currentNoteId === null
+)
+return;
+
+const note =
+notes.find(
+n =>
+n.id === currentNoteId
+);
+
+if(
+!note
+)
+return;
+
+note.title =
+titleInput.value;
+
+note.content =
+editor.innerHTML;
+
+note.updated =
+getDate();
+
+saveNotes();
+
+}
+
+/* ========================= */
+/* VOLTAR */
+/* ========================= */
+
+function goHome(){
+
+saveCurrentNote();
+
+renderNotes();
+
+editorPage.style.display =
+"none";
+
+home.style.display =
+"flex";
+
+}
+
+/* ========================= */
+/* EXCLUIR */
+/* ========================= */
+
+function deleteCurrentNote(){
+
+if(
+currentNoteId === null
+)
+return;
+
+const confirmDelete =
+confirm(
+"Excluir esta nota?"
+);
+
+if(
+!confirmDelete
+)
+return;
+
+notes =
+notes.filter(
+n =>
+n.id !== currentNoteId
+);
+
+saveNotes();
+
+currentNoteId =
+null;
+
+renderNotes();
+
+editorPage.style.display =
+"none";
+
+home.style.display =
+"flex";
+
+}
+
+/* ========================= */
+/* LISTAR */
+/* ========================= */
+
+function renderNotes(){
+
+const search =
+searchInput.value
+.toLowerCase();
+
+notes.sort(
+(a,b)=>
+b.updated -
+a.updated
+);
+
+notesList.innerHTML =
+"";
+
+notes
+.filter(
+note =>
+note.title
+.toLowerCase()
+.includes(
+search
+)
+||
+note.content
+.toLowerCase()
+.includes(
+search
+)
+)
+.forEach(
+note => {
+
+const preview =
+note.content
+.replace(
+/<[^>]+>/g,
+""
+)
+.substring(
+0,
+100
+);
+
+const card =
+document.createElement(
+"div"
+);
+
+card.className =
+"note-card";
+
+card.innerHTML =
+
+`
+<div class="note-title">
+${note.title || "Sem título"}
+</div>
+
+<div class="note-preview">
+${preview}
+</div>
+
+<div class="note-date">
+${formatDate(note.updated)}
+</div>
+`;
+
+card.onclick =
+()=>{
+openNote(
+note.id
+);
+};
+
+notesList.appendChild(
+card
+);
+
+}
+);
+
+}
+
+/* ========================= */
+/* AUTOSAVE */
+/* ========================= */
+
+let autoSaveTimeout =
+null;
+
+function scheduleSave(){
+
+clearTimeout(
+autoSaveTimeout
+);
+
+autoSaveTimeout =
+setTimeout(
+()=>{
+
+saveCurrentNote();
+
+renderNotes();
+
+},
+400
+);
+
+}
+
+titleInput
+.addEventListener(
+"input",
+scheduleSave
+);
+
+editor
+.addEventListener(
+"input",
+()=>{
+
+updateCounters();
+
+scheduleSave();
+
+}
+);
+
+/* ========================= */
+/* EVENTOS */
+/* ========================= */
+
+document
+.getElementById(
+"newNoteBtn"
+)
+.addEventListener(
+"click",
+createNote
+);
+
+document
+.getElementById(
+"backBtn"
+)
+.addEventListener(
+"click",
+goHome
+);
+
+document
+.getElementById(
+"deleteBtn"
+)
+.addEventListener(
+"click",
+deleteCurrentNote
+);
+
+searchInput
+.addEventListener(
+"input",
+renderNotes
+);
+
+/* ========================= */
+/* TEMA */
+/* ========================= */
+
+if(
+localStorage.getItem(
+"theme"
+) === "dark"
+){
+
+document.body
+.classList.add(
+"dark"
+);
+
+}
+
+document
+.getElementById(
+"themeBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document.body
+.classList.toggle(
+"dark"
+);
+
+localStorage.setItem(
+"theme",
+
+document.body
+.classList.contains(
+"dark"
+)
+?
+"dark"
+:
+"light"
+
+);
+
+}
+);
+
+/* ========================= */
+/* EXPORTAR */
+/* ========================= */
+
+document
+.getElementById(
+"exportBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+const blob =
+new Blob(
+
+[
+JSON.stringify(
+notes,
+null,
+2
+)
+],
+
+{
+type:
+"application/json"
+}
+
+);
+
+const a =
+document.createElement(
+"a"
+);
+
+a.href =
+URL.createObjectURL(
+blob
+);
+
+a.download =
+"notas.json";
+
+a.click();
+
+}
+);
+
+/* ========================= */
+/* IMPORTAR */
+/* ========================= */
+
+document
+.getElementById(
+"importBtn"
+)
+.addEventListener(
+"click",
+()=>{
+
+document
+.getElementById(
+"importFile"
+)
+.click();
+
+}
+);
+
+document
+.getElementById(
+"importFile"
+)
+.addEventListener(
+"change",
+event=>{
+
+const file =
+event.target.files[0];
+
+if(
+!file
+)
+return;
+
+const reader =
+new FileReader();
+
+reader.onload =
+function(){
+
+try{
+
+notes =
+JSON.parse(
+this.result
+);
+
+saveNotes();
+
+renderNotes();
+
+alert(
+"Importação concluída."
+);
+
+}
+catch{
+
+alert(
+"Arquivo inválido."
+);
+
+}
+
+};
+
+reader.readAsText(
+file
+);
+
+}
+);
+
+renderNotes();
+
+/* ========================= */
+/* BOTÕES DA TOOLBAR */
+/* ========================= */
+
+const toolButtons =
+document.querySelectorAll(
+".tool-btn"
+);
+
+/* ========================= */
+/* EXECUTAR AÇÃO */
+/* ========================= */
+
+function applyFormat(
+action
+){
+
+editor.focus();
+
+switch(action){
+
+case "bold":
+
+document.execCommand(
+"bold"
+);
+
+break;
+
+case "italic":
+
+document.execCommand(
+"italic"
+);
+
+break;
+
+case "underline":
+
+document.execCommand(
+"underline"
+);
+
+break;
+
+case "strike":
+
+document.execCommand(
+"strikeThrough"
+);
+
+break;
+
+case "ul":
+
+document.execCommand(
+"insertUnorderedList"
+);
+
+break;
+
+case "ol":
+
+document.execCommand(
+"insertOrderedList"
+);
+
+break;
+
+case "left":
+
+document.execCommand(
+"justifyLeft"
+);
+
+break;
+
+case "center":
+
+document.execCommand(
+"justifyCenter"
+);
+
+break;
+
+case "right":
+
+document.execCommand(
+"justifyRight"
+);
+
+break;
+
+}
+
+updateToolbar();
+
+saveCurrentNote();
+
+}
+
+/* ========================= */
+/* CLIQUES */
+/* ========================= */
+
+toolButtons.forEach(
+button=>{
+
+button.addEventListener(
+"click",
+()=>{
+
+applyFormat(
+button.dataset.action
+);
+
+}
+);
+
+}
+);
+
+/* ========================= */
+/* ATUALIZAR BOTÕES */
+/* ========================= */
+
+function updateToolbar(){
+
+toolButtons.forEach(
+button=>{
+
+button.classList.remove(
+"active"
+);
+
+const action =
+button.dataset.action;
+
+try{
+
+switch(action){
+
+case "bold":
+
+if(
+document.queryCommandState(
+"bold"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "italic":
+
+if(
+document.queryCommandState(
+"italic"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "underline":
+
+if(
+document.queryCommandState(
+"underline"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "strike":
+
+if(
+document.queryCommandState(
+"strikeThrough"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "ul":
+
+if(
+document.queryCommandState(
+"insertUnorderedList"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "ol":
+
+if(
+document.queryCommandState(
+"insertOrderedList"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "left":
+
+if(
+document.queryCommandState(
+"justifyLeft"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "center":
+
+if(
+document.queryCommandState(
+"justifyCenter"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+case "right":
+
+if(
+document.queryCommandState(
+"justifyRight"
+)
+){
+
+button.classList.add(
+"active"
+);
+
+}
+
+break;
+
+}
+
+}
+catch(error){
+
+}
+
+}
+);
+
+}
+
+/* ========================= */
+/* CURSOR */
+/* ========================= */
+
+editor.addEventListener(
+"keyup",
+updateToolbar
+);
+
+editor.addEventListener(
+"mouseup",
+updateToolbar
+);
+
+editor.addEventListener(
+"focus",
+updateToolbar
+);
+
+document.addEventListener(
+"selectionchange",
+()=>{
+
+if(
+editorPage.style.display
+=== "flex"
+){
+
+updateToolbar();
+
+}
+
+}
+);
+
+/* ========================= */
+/* ATALHOS */
+/* ========================= */
+
+editor.addEventListener(
+"keydown",
+event=>{
+
+if(
+!event.ctrlKey
+)
+return;
+
+switch(
+event.key.toLowerCase()
+){
+
+case "b":
+
+event.preventDefault();
+
+applyFormat(
+"bold"
+);
+
+break;
+
+case "i":
+
+event.preventDefault();
+
+applyFormat(
+"italic"
+);
+
+break;
+
+case "u":
+
+event.preventDefault();
+
+applyFormat(
+"underline"
+);
+
+break;
+
+}
+
+}
+);
+
+/* ========================= */
+/* SALVAR AO SAIR */
+/* ========================= */
+
+window.addEventListener(
+"beforeunload",
+()=>{
+
+saveCurrentNote();
+
+saveNotes();
+
+}
+);
+
+/* ========================= */
+/* ATUALIZAÇÃO AUTOMÁTICA */
+/* ========================= */
+
+editor.addEventListener(
+"input",
+()=>{
+
+updateToolbar();
+
+}
+);
+
+/* ========================= */
+/* PRIMEIRA EXECUÇÃO */
+/* ========================= */
+
+updateCounters();
+
+updateToolbar();
+
+renderNotes();
+
+/* ========================= */
+/* FIM */
+/* ========================= */
+
+</script>
+
+</body>
+
+</html>
